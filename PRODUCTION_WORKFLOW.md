@@ -56,13 +56,14 @@ generate one short clip and pull the frames you like as coverage, rather than
 iterating stills. One generation fixes continuity because every frame is from the
 same pass.
 
-Generate the clip with the video driver:
+Generate the clip with a MiniMax H3 driver:
 
 ```bash
-scripts/video_shot.py shots.yaml     # WAN 2.2 I2V — animates a start frame
+scripts/h3_t2v.py "a prompt" --seconds 3   # text-to-video
+scripts/h3_fl2v.py shots.yaml              # animates a start frame (and an optional end frame)
 ```
 
-or, when the beat needs sound, `scripts/h3_t2v.py`.
+Every H3 clip carries its soundtrack.
 
 Pull the frames you like into `plates/` with the frame extractor:
 
@@ -104,12 +105,11 @@ coverage to choose from.
 The agent drafts the prompts; you review the YAML before rendering, and correct it.
 The prompt is a draft to direct, not a result to accept.
 
-**Camera you cannot get by prompting.** When a shot needs an exact move the prompt
-will not deliver, the prompt alone is the wrong tool. The local escalation is a
-driving plate: an AnimateDiff camera-motion LoRA (zoom / pan / tilt, in
-`models/animatediff_motion_lora/`), or a hand-rendered move, used as a motion
-reference. There is no local 3D-stage equivalent to Flick's; this is the gap. See
-gate row S8.
+**Camera you cannot get by prompting.** Write the camera move into the H3 prompt
+first: one move, named plainly (push-in, pan left, crane up), with its speed. When
+the prompt does not deliver an exact move, pin the endpoints instead: render the
+first and last frames of the move as stills, and give both to `h3_fl2v.py`. There
+is no local 3D-stage equivalent to Flick's; this is the gap. See gate row S8.
 
 ## 7 — Edit
 
@@ -120,19 +120,18 @@ that break, and build toward the story from step 1. This step is outside the rep
 
 ```
 bible  →  story  →  character (Flux)  →  sheet (flux2_character_sheet)
-       →  wardrobe (kontext_edit)  →  location (Flux) + Burst (video_shot / h3_t2v → frames)
+       →  wardrobe (kontext_edit)  →  location (Flux) + Burst (h3_t2v / h3_fl2v → frames)
        →  voice (h3_ref2v)  →  performance (direct-performance)  →  shot list (shot-enhancer)
-       →  render (video_shot / h3)  →  edit
+       →  render (h3_t2v / h3_fl2v / h3_ref2v)  →  edit
 ```
 
 ## What does not carry over from Runway
 
-- **Seedance 2.5's 30-second timestamped timeline** — WAN animates one ~5s motion
-  from a start frame and does not read timestamps. Sequence by rendering several
+- **Seedance 2.5's 30-second timestamped timeline** — H3 renders one short motion
+  per clip and does not read timestamps. Sequence by rendering several
   shots, each off its own frame, not by one long timeline prompt.
-- **Native audio on the main video model** — only H3 makes sound locally, and H3
-  clips are short. Voice and motion may come from two different generations.
+- **Long clips with native audio** — H3 makes sound in the same pass, but H3 clips
+  are short. A long beat is several clips, cut together.
 - **A single reference-to-video call with many `@image` refs** — H3's `<Picture i>`
-  path is the closest (up to 9 refs); WAN carries identity through the start frame
-  only. WAN 2.1 VACE is the catalogued migration target for true multi-image
-  conditioning (see `models.yaml`), not yet installed.
+  path is the closest (up to 9 refs). `h3_fl2v.py` carries identity through its
+  keyframes only.

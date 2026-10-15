@@ -2,7 +2,7 @@
 """Shared browser-gallery helpers for the shot-list drivers.
 
 One static file server + themed HTML builder used by storyboard.py,
-video_shot.py, and video_post.py. (The FLUX.2 drivers keep their own copy in
+video_post.py and the H3 drivers. (The FLUX.2 drivers keep their own copy in
 flux2_common.py — different ComfyUI instance, different conventions.)
 
 Each driver builds its own list of cards (a media file + a caption) and picks an

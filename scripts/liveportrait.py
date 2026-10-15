@@ -7,12 +7,12 @@ installed. The workflow is `workflows/liveportrait_expression.json`.
 What it does: takes one rendered face and a list of expression dial-sets, and runs
 the Expression Editor once per set — the local, LoRA-free way to put an exact
 emotion on a still (the open analogue of the "six emotions from one portrait" use).
-Each dialed still is a candidate WAN start frame under the stills-first rule.
+Each dialed still is a candidate H3 first frame under the stills-first rule.
 
 Why this is separate from the shot drivers: it edits a facial expression on an
 existing still with continuous control, where a prompt or an expression LoRA only
 steers coarsely and tends to exaggerate. It runs on the production ComfyUI (:8188)
-as a custom node — no new environment, and no WAN-style hardware hazard.
+as a custom node — no new environment.
 
 Usage:
     liveportrait.py sheet.yaml [--keep]

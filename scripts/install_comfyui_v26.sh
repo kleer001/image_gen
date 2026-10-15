@@ -1,7 +1,7 @@
 #!/bin/bash
 # Isolated ComfyUI v0.26.x for model families the production comfyui/ (v0.17.0)
 # cannot load: Krea 2 Turbo, Bernini-R 1.3B, Depth Anything 3. Separate
-# and pinned so a core-version bump can't break the production WAN/Hunyuan/Ovi
+# and pinned so a core-version bump can't break the production custom
 # nodes or the MCP contract. Reuses the shared models/ dir via extra_model_paths.yaml.
 # Sets up the instance + custom nodes only; model weights are pulled separately
 # (see models.yaml / radar/scope-isolated-v26-instance.md). See ENVIRONMENTS.md.

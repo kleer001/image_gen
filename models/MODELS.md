@@ -99,30 +99,6 @@ Both ComfyUI and A1111 read from here via config.
 
 ---
 
-## Video Generation
-
-### Stable Video Diffusion XT (~9GB)
-| Model | File | Source | Notes |
-|---|---|---|---|
-| **SVD-XT** | `checkpoints/svd_xt.safetensors` | HF: `stabilityai/stable-video-diffusion-img2vid-xt` | Image-to-video, 25 frames; natively supported in ComfyUI |
-
-### AnimateDiff (SD1.5 loop-based motion)
-| Model | File | Source | Notes |
-|---|---|---|---|
-| **Motion Adapter v1.5-3** | `animatediff_models/mm_sd_v15_v3.safetensors` | HF: `guoyww/animatediff-motion-adapter-v1-5-3` | Core motion module; requires ComfyUI-AnimateDiff-Evolved |
-| **Camera LoRAs (7 files)** | `animatediff_motion_lora/1600_cseti_*.safetensors` | HF: `Cseti/Basic_camera_motion_LoRAs_sd15-ad2-v1` | ZoomIn/Out, PanL/R, TiltU/D, ZoomIn-32f |
-
-### HunyuanVideo 1.5 (~14GB FP8, best quality on 3090)
-| Model | File | Source | Notes |
-|---|---|---|---|
-| **Transformer FP8** | `diffusion_models/hunyuan_video_720_cfgdistill_fp8_e4m3fn.safetensors` | HF: `Kijai/HunyuanVideo_comfy` | CFG-distilled FP8; requires ComfyUI-HunyuanVideoWrapper |
-| **LLM Text Encoder** | `text_encoders/llava-llama-3-8b/` | HF: `Kijai/llava-llama-3-8b-text-encoder-tokenizer` | Separate from Flux encoders |
-| **VAE** | `vae/hunyuan/pytorch_model.pt` | HF: `tencent/HunyuanVideo` (path: `hunyuan-video-t2v-720p/vae/`) | Separate from flux-ae |
-
-> VRAM note: HunyuanVideo loads ~16–18GB. Cannot run simultaneously with Flux.
-
----
-
 ## Film-Aesthetic LoRAs (Flux.1-dev) — installed
 
 See `INDEX.md § Film Noir & Cinematic` for filenames, sizes, and trigger words.

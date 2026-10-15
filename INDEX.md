@@ -1,7 +1,7 @@
 # INDEX.md
 
 Actual installed state of this machine. Update when adding models or tools.
-Last updated: 2026-10-06
+Last updated: 2026-10-14
 
 ---
 
@@ -26,7 +26,6 @@ Last updated: 2026-10-06
 | `sd_xl_refiner_1.0.safetensors` | 5.7G | SDXL | Two-stage refinement pass; pair with Base after generation |
 | `noobai-xl-vpred10.safetensors` | 6.6G | NoobAI | v-prediction 1.0; distinct base derived from SDXL — use LoRAs tagged for NoobAI specifically |
 | `pony-diffusion-xl-v6.safetensors` | 6.5G | Pony | Distinct base derived from SDXL — use LoRAs tagged for Pony; prompts require `score_9, score_8_up, score_7_up` prefix for best results |
-| `svd_xt.safetensors` | 9.0G | SVD | Stable Video Diffusion XT — image-to-video, 25 frames |
 
 ### Diffusion Models (Flux)
 | File | Size | Notes |
@@ -168,8 +167,6 @@ Last updated: 2026-10-06
 ### WAN 2.2 I2V — Lightning distill (video)
 | File | Size | Base | Weight | Source |
 |---|---|---|---|---|
-| `wan22_i2v_lightning_4step_high.safetensors` | 1.2G | **WAN 2.2 I2V (high-noise expert)** | 1.0 | [lightx2v/Wan2.2-Lightning](https://huggingface.co/lightx2v/Wan2.2-Lightning) — 4-step distill (rank64 Seko-V1). Wired into `wan22_i2v_a14b.json` (high loader); enables 4 steps @ cfg 1, euler. Pair with the low-noise LoRA. |
-| `wan22_i2v_lightning_4step_low.safetensors` | 1.2G | **WAN 2.2 I2V (low-noise expert)** | 1.0 | [lightx2v/Wan2.2-Lightning](https://huggingface.co/lightx2v/Wan2.2-Lightning) — 4-step distill (rank64 Seko-V1). Wired into `wan22_i2v_a14b.json` (low loader). Sharp output at the fast-tier step count; fixes the under-sampled 6-step blur. |
 
 ---
 
@@ -217,96 +214,6 @@ Last updated: 2026-10-06
 
 ---
 
-## AnimateDiff
-
-### Motion Module
-| File | Size | Notes |
-|---|---|---|
-| `mm_sd_v15_v3.safetensors` | 1.6G | AnimateDiff motion adapter v1.5-3; required for all AD workflows |
-
-### Camera Motion LoRAs (SD1.5 + AnimateDiff v2)
-| File | Size | Notes |
-|---|---|---|
-| `1600_cseti_1077723_camera-zoomin-10vid_mv2.safetensors` | 113M | Zoom In (16f) |
-| `1600_cseti_9192119_camera-zoomout-10vid_mv2.safetensors` | 113M | Zoom Out |
-| `1600_cseti_9213319_camera-lateral_left-10vid_mv2.safetensors` | 113M | Pan Left |
-| `1600_cseti_6664682_camera-lateral_right-10vid_mv2.safetensors` | 113M | Pan Right |
-| `1600_cseti_1720230_camera-crane_up-10vid_mv2.safetensors` | 113M | Tilt Up |
-| `1600_cseti_9406077_camera-crane_down-10vid_mv2.safetensors` | 113M | Tilt Down |
-| `2800_cseti_1093371_camera-zoomin-32f-10vid_mv2.safetensors` | 113M | Zoom In (32f experimental) |
-
----
-
-## HunyuanVideo 1.5
-
-> VRAM note: loads ~16–18GB. Cannot run simultaneously with Flux. Requires ComfyUI-HunyuanVideoWrapper.
-
-### Diffusion Model
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `hunyuan_video_720_cfgdistill_fp8_e4m3fn.safetensors` | `diffusion_models/` | 13G | CFG-distilled FP8 transformer |
-
-### LLM Text Encoder
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `model-00001-of-00004.safetensors` | `text_encoders/llava-llama-3-8b/` | 4.6G | LLaVA-LLaMA-3-8B shard 1/4 |
-| `model-00002-of-00004.safetensors` | `text_encoders/llava-llama-3-8b/` | 4.7G | LLaVA-LLaMA-3-8B shard 2/4 |
-| `model-00003-of-00004.safetensors` | `text_encoders/llava-llama-3-8b/` | 4.6G | LLaVA-LLaMA-3-8B shard 3/4 |
-| `model-00004-of-00004.safetensors` | `text_encoders/llava-llama-3-8b/` | 1.1G | LLaVA-LLaMA-3-8B shard 4/4 |
-
-### VAE
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `pytorch_model.pt` | `vae/hunyuan/` | 940M | HunyuanVideo VAE |
-
----
-
-## WAN 2.2 I2V
-
-> VRAM note: loads ~18–20GB. Cannot run simultaneously with Flux or HunyuanVideo. Requires ComfyUI-WAN-Wrapper.
-> Both `high_noise` and `low_noise` model variants use identical shard filenames.
-
-### Diffusion Models (merged)
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `wan2.2-i2v-14B-high.safetensors` | `diffusion_models/` | 53G | High-noise expert — handles steps 0–3 in dual-sampler pipeline |
-| `wan2.2-i2v-14B-low.safetensors` | `diffusion_models/` | 53G | Low-noise expert — handles steps 3–6 in dual-sampler pipeline |
-
-### Text Encoder
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `wan-umt5-xxl-enc-bf16.pth` | `text_encoders/` | 10.6G | UMT5-XXL bf16 — required for WAN 2.2 |
-
-### VAE
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `Wan2.1_VAE.pth` | `vae/wan/` | 484M | WAN 2.1/2.2 VAE |
-
----
-
-## Ovi (video + native speech)
-
-> One-pass image+prompt → video with synced voice (WAN 2.2 5B base). Verified on the 24GB
-> 3090 via ComfyUI-WanVideoWrapper Ovi nodes: bf16 + block swap (14 blocks) + offload_device +
-> sageattn → peak ~20GB VRAM, ~5s clip at 704×704/121f in ~247s @ 10 steps. Cannot co-load with
-> Flux/HunyuanVideo. Voice is generated (not cloneable) — for chosen/consistent voices use the
-> voice_loom → lip-sync path instead. Reuses the WAN UMT5-XXL encoder above.
-
-### Diffusion Models
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `Wan_2_2_Ovi_video_model_bf16.safetensors` | `diffusion_models/WanVideo/Ovi/` | 10.4G | Video branch — load via `WanVideoModelLoader` |
-| `Wan_2_2_Ovi_audio_model_bf16.safetensors` | `diffusion_models/WanVideo/Ovi/` | 11.4G | Audio/speech branch — select via `WanVideoExtraModelSelect` |
-
-### VAE / Audio
-| File | Dir | Size | Notes |
-|---|---|---|---|
-| `Wan2_2_VAE_bf16.safetensors` | `vae/` | 1.3G | WAN 2.2 **5B** VAE — required by Ovi; not the 14B's `Wan2.1_VAE.pth` |
-| `mmaudio_vae_16k_bf16.safetensors` | `vae/` | 327M | MMAudio VAE — `OviMMAudioVAELoader` scans the `vae/` folder, so it lives here |
-| `mmaudio_vocoder_bigvgan_best_netG_bf16.safetensors` | `vae/` | 214M | BigVGAN vocoder for Ovi audio — also in `vae/` |
-
----
-
 ## Workflows
 
 | File | Size | Model | Notes |
@@ -327,12 +234,9 @@ Last updated: 2026-10-06
 | `lora_basic.json` | 6K | **Illustrious XL** | Single LoRA; 1024×1024 latent — update LoraLoader filename to desired LoRA |
 | `lora_multiple.json` | 7K | **Illustrious XL** | Multi-LoRA; 1024×1024 latent — update LoraLoader filenames to desired LoRAs |
 | `upscale_esrgan.json` | 6K | **Illustrious XL** | Generate + upscale; uses `4x-UltraSharp.pth`; 1024×1024 latent |
-| `hunyuanvideo_t2v.json` | 5K | **HunyuanVideo 1.5** | Text-to-video 720p; requires ComfyUI-HunyuanVideoWrapper + VideoHelperSuite |
-| `wan22_i2v_a14b.json` | 20K | **WAN 2.2 A14B** | Image-to-video; dual high/low noise expert samplers; requires ComfyUI-WanVideoWrapper + KJNodes + VideoHelperSuite; ⚠️ may need merged KJ fp8 shards vs. raw shards |
 | `flux_kontext_edit.json` | 6K | **Flux.1-Kontext-dev** | In-context image editing; native ComfyUI nodes only; requires ComfyUI ≥0.3.38 |
 | `xlabs_controlnet_canny.json` | 8K | **Flux.1-dev** | XLabs Canny ControlNet v3; requires x-flux-comfyui + ComfyUI-ControlNet-Aux |
 | `xlabs_controlnet_depth.json` | 8K | **Flux.1-dev** | XLabs Depth ControlNet v3; requires x-flux-comfyui + ComfyUI-ControlNet-Aux |
-| `animatediff_txt2vid.json` | 3K | **SD 1.5** | AnimateDiff text-to-video; 16 frames 512x512; uses `v1-5-pruned-emaonly.safetensors`; requires ComfyUI-AnimateDiff-Evolved |
 | `antro_workflow_02.json` | 3K | **Pony Diffusion V6 XL + Darkcore LoRA @0.9** | Locked SFW anthro head-portrait recipe — flat-duotone noir, head-and-neck crop. Sampler/scheduler/CFG/steps/clip-skip baked in: `dpmpp_2m` + `karras` + CFG 7.0 + 32 steps + clip skip -2, 1024² square. Full V3-trimmed negative baked in (clothing/torso/emotion/background-disc). Parameters: `PARAM_PROMPT` (full positive — caller supplies score prefix, `s_darkcore style`, `source_furry`, species/breed tags, `duotone/crop/pose` blocks) + `PARAM_INT_SEED`. Used by `ferine_town` portrait pipeline. |
 | `storyboard_seed.json` | 2K | **Flux.1-dev + storyboard LoRA** | Storyboard panel-1 seed (text→image). Params: `PARAM_LORA_NAME`, `PARAM_FLOAT_LORA_WEIGHT`, `PARAM_PROMPT`, `PARAM_INT_WIDTH/HEIGHT/STEPS/SEED`, `PARAM_FLOAT_GUIDANCE`. Driven by `scripts/storyboard.py`. |
 | `storyboard_panel.json` | 2K | **Flux.1-Kontext-dev + storyboard LoRA** | Storyboard panels 2..N (ref+text→image) — locks character/style across the sheet via Kontext. Same params as seed plus `PARAM_REF_IMAGE`. Driven by `scripts/storyboard.py`. |
@@ -352,8 +256,7 @@ Last updated: 2026-10-06
 
 | File | Size | Base | Trigger | Source | Notes |
 |---|---|---|---|---|---|
-| `Wan2_1-T2V-14B_fp8_e4m3fn.safetensors` | 13.8G | wan | — | [source](https://huggingface.co/Wan-AI/Wan2.1-T2V-14B) | fp8 single-file build on Kijai/WanVideo_comfy, same VRAM envelope as the other WAN 14B fp8 transformers (24GB via block swap, cannot co-load with Flux/HunyuanVideo). Pull with HF_HUB_DISABLE_XET=1. size:0 until the download completes — fill with real bytes after. |
-| `Wan2_1-VACE_module_14B_fp8_e4m3fn.safetensors` | 2.8G | wan | — | [source](https://huggingface.co/Wan-AI/Wan2.1-VACE-14B) | Official VACE is on the WAN 2.1 base (no official 2.2-VACE exists yet); Apache-2.0. Reuses the installed WAN VAE (Wan2.1_VAE.pth) and UMT5-XXL encoder — no new encoder/VAE download needed. fp8 single-file build runs on 24GB via ComfyUI-WanVideoWrapper + block swap, same envelope as WAN 2.2 I2V (cannot co-load with Flux/HunyuanVideo). size:0 → installer downloads if absent and treats any non-empty file as complete; CONFIRM exact fp8 filename on the Kijai repo before first fetch (bf16 shards live at the Wan-AI source repo). |
+| `acestep_v1.5_xl_turbo_bf16.safetensors` | 9.3G | — | — | — | TODO |
 | `bernini_r_1.3B-bf16.safetensors` | 2.6G | wan | — | [source](https://huggingface.co/neuregex/Bernini-1.3B-ComfyUI) | bf16, 2.8 GB — fits trivially, no quant concern. VALIDATED on v0.26.2 (v2v edit, 768x576, 25 frames). Load the transformer via BerniniRLoadModelNative, the encoder via CLIPLoader (type wan, fp8 dequants on sm_86), VAE via VAELoader. The shipped workflows default to the GGUF encoder (umt5-xxl-encoder-Q5_K_M.gguf via CLIPLoaderGGUF) — either works. Apache-2.0. |
 | `flux-2-klein-9b-fp8.safetensors` | 8.8G | flux2 | — | [source](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8) | LICENSE-GATED on HF (accept at the source repo before download). Requires a FLUX.2-capable ComfyUI (>= v0.24.0) — the production comfyui/ (v0.17.0) cannot run it. Installed against the isolated comfyui_flux2/ instance (port 8189) built by scripts/install_comfyui_flux2.sh. fp8 ~9.4GB; comfortable on the 24GB 3090. |
 | `flux-2-klein-base-4b-fp8.safetensors` | 3.8G | — | — | — | TODO |
@@ -391,7 +294,6 @@ Last updated: 2026-10-06
 |---|---|---|---|---|---|
 | `Qwen-Edit-2509-Multiple-angles.safetensors` | 225M | — | — | — | TODO |
 | `Urban_Cybercore_Movie.safetensors` | 36M | — | — | — | TODO |
-| `Wan21_T2V_14B_lightx2v_cfg_step_distill_lora_rank32.safetensors` | 302M | wan | — | [source](https://huggingface.co/Kijai/WanVideo_comfy) | TODO |
 | `h3_acc_8step_alibaba.safetensors` | 1.5G | — | — | — | TODO |
 | `h3_facial_realism_closeup.safetensors` | 71M | — | — | — | TODO |
 | `h3_fastvideo_dense_datafree.safetensors` | 1.4G | — | — | — | TODO |
@@ -413,15 +315,18 @@ Last updated: 2026-10-06
 | `minimax_music3_text_encoder_pruned_int8_convrot.safetensors` | 8.6G | — | — | — | TODO |
 | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | 14.6G | minimax_h3 | — | [source](https://huggingface.co/Comfy-Org/MiniMax-H3) | Per the Comfy-Org repack README this nvfp4 quant does not require a Blackwell GPU, unlike nvfp4 generally. CLIPLoader type is "minimax". |
 | `qwen3vl_4b_bf16.safetensors` | 8.3G | krea2 | — | [source](https://huggingface.co/Comfy-Org/Krea-2) | bf16 build — use this, not qwen3vl_4b_fp8_scaled (fp8 fails on sm_86). |
+| `qwen_0.6b_ace15.safetensors` | 1.1G | — | — | — | TODO |
 | `qwen_2.5_vl_7b_fp8_scaled.safetensors` | 8.7G | — | — | — | TODO |
 | `qwen_3_4b.safetensors` | 7.5G | — | — | — | TODO |
 | `qwen_3_8b_fp8mixed.safetensors` | 8.1G | flux2 | — | [source](https://huggingface.co/Comfy-Org/flux2-klein-9B) | TODO |
+| `qwen_4b_ace15.safetensors` | 7.8G | — | — | — | TODO |
 | `umt5_xxl_fp8_e4m3fn_scaled.safetensors` | 6.3G | wan | — | [source](https://huggingface.co/neuregex/Bernini-1.3B-ComfyUI) | TODO |
 
 ### VAE (`vae/`)
 
 | File | Size | Base | Trigger | Source | Notes |
 |---|---|---|---|---|---|
+| `ace_1.5_vae.safetensors` | 321M | — | — | — | TODO |
 | `flux2-vae.safetensors` | 320M | flux2 | — | [source](https://huggingface.co/Comfy-Org/flux2-dev) | TODO |
 | `minimax_h3_audio_vae_fp32.safetensors` | 577M | minimax_h3 | — | [source](https://huggingface.co/Comfy-Org/MiniMax-H3) | TODO |
 | `minimax_h3_video_vae_fp16.safetensors` | 4.9G | minimax_h3 | — | [source](https://huggingface.co/Comfy-Org/MiniMax-H3) | TODO |
@@ -437,5 +342,4 @@ Last updated: 2026-10-06
 | `liveportrait_retarget.json` | 0K | — | — | — | TODO |
 | `qwen_image_edit_multiangle.json` | 1K | — | — | — | TODO |
 | `video_post_upscale_interp.json` | 1K | — | — | — | TODO |
-| `wan_vace_r2v.json` | 4K | — | — | — | TODO |
 

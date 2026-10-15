@@ -1,7 +1,7 @@
 # Local Runway: options
 
 Goal: reproduce Runway's UI and abilities on the local stack. The backend already
-exists here (ComfyUI + WAN / HunyuanVideo). The missing part is the UI layer.
+exists here (ComfyUI + MiniMax H3). The missing part is the UI layer.
 
 ## What Runway does
 
@@ -26,7 +26,7 @@ No project is a pixel-clone of Runway. Each one below covers part of it.
 
 Runway's signature UI verbs — motion brush, Act-One, click-to-erase — have no
 turnkey local UI. The underlying capability exists as ComfyUI nodes (pose / depth
-ControlNet, inpaint, WAN VACE). Each verb needs a workflow built behind it.
+ControlNet, inpaint, H3 reference-to-video, Bernini-R video edit). Each verb needs a workflow built behind it.
 
 A faithful local clone = one shell (NodeTool or ComfyStudio) + the missing verbs
 built as ComfyUI workflows behind it.
@@ -58,8 +58,8 @@ split rule (`N = ceil(total / 30)`, continuity blocks repeated verbatim),
 LOCKED-vs-UNLOCKED task classes, and a final self-check.
 
 Its structured-prompt contract is model-agnostic. This repo's local adaptation is
-the `shot-enhancer` skill, which writes shot lists for `storyboard.py` / WAN I2V /
-H3 instead of Seedance. The Burst method is the same idea as this repo's "render a
+the `shot-enhancer` skill, which writes shot lists for `storyboard.py` and the
+H3 drivers instead of Seedance. The Burst method is the same idea as this repo's "render a
 video, extract frames" step (`scripts/extract_frames.py`).
 
 That skill file and the video transcript are third-party content, so they are not

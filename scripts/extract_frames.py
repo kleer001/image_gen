@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pull picked frames out of a rendered clip into plates/ — the Burst method step.
 
-The video drivers (video_shot.py, h3_t2v.py) render a clip; the Burst method takes
+The video drivers (h3_t2v.py, h3_ref2v.py, h3_fl2v.py) render a clip; the Burst method takes
 the frames you like from that clip as start frames / references for the next step
 (see PRODUCTION_WORKFLOW.md). This is the tool that lands those frames in plates/.
 

@@ -25,9 +25,9 @@ own port) and **plain diffusers venvs** (script-driven, no server/port).
 
 ### Production ComfyUI — `comfyui/` · port 8188 · ComfyUI v0.17.0 (pinned)
 The main stack. Runs everything the tracked `workflows/` use: Flux.1-dev,
-Flux.1-Kontext, Illustrious/SDXL, WAN 2.2 I2V + VACE, HunyuanVideo, Ovi,
-AnimateDiff, upscalers. Pinned at v0.17.0 on purpose — a core bump risks the
-WAN/Hunyuan/Ovi custom nodes and the MCP contract, so newer-engine models go to a
+Flux.1-Kontext, Illustrious/SDXL, upscalers, the video post chain. Pinned at
+v0.17.0 on purpose — a core bump risks the custom nodes and the MCP contract, so
+newer-engine models go to a
 separate instance instead.
 - Install: `scripts/install_comfyui.sh`
 - Run: `imggen` (starts this + MCP, opens Firefox); `imggen stop` / `imggen status`
@@ -93,7 +93,7 @@ instance carries. H3 is core-native.
 
 One heavy GPU job at a time across **all** environments — never run two large
 transformers, or two instances' heavy jobs, concurrently on the single 24 GB
-3090. Confirm `nvidia-smi` is near-empty before starting WAN-class jobs.
+3090. Confirm `nvidia-smi` is near-empty before starting an H3 or other 10B-class job.
 sm_86 (Ampere) caveat: the GPU has no fp8 *compute* — comfy dequantizes fp8
 weights to bf16 (they load and run, no fp8 speedup). ComfyUI reports its op
 support at model load; on this card that reads:

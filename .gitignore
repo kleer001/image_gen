@@ -38,6 +38,9 @@ BREADCRUMB.md
 /comfyui_h3/
 ideogram4_env/
 
+# Standalone ACE-Step 1.5 music app (separate clone)
+/ACE-Step-1.5/
+
 # Scratch (session staging: logs, probes, extracted frames)
 /tmp/
 
@@ -63,6 +66,5 @@ ideogram4_env/
 
 # Working shot lists at repo root. The reader-facing copies live in examples/.
 /shots.yaml
-/vace_shots.yaml
 /char_sheet_fresh.yaml
 /char_sheet_kontext.yaml

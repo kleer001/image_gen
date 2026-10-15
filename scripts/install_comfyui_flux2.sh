@@ -1,6 +1,6 @@
 #!/bin/bash
 # Isolated ComfyUI for FLUX.2 Klein experiments — separate from the production
-# comfyui/ (v0.17.0) so a core-version bump can't break the WAN/Hunyuan/Ovi nodes.
+# comfyui/ (v0.17.0) so a core-version bump can't break the production custom nodes.
 # Reuses the shared models/ dir via extra_model_paths.yaml. No video custom nodes:
 # FLUX.2 is core-native, so this stays lean. The one custom pack is Omnichar,
 # which reads .char character files from models/characters/ and needs no weights.

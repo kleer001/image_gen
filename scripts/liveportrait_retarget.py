@@ -11,7 +11,7 @@ the highest-fidelity local emotional-performance route, because a human performs
 beat instead of it being described.
 
 Runs on the production ComfyUI (:8188) as a custom node — no new environment, and
-the model is light (no WAN-style hardware hazard).
+the model is light.
 
 Usage:
     liveportrait_retarget.py driving.mp4 portrait.png [--eyes 0.0] [--mouth 0.0]

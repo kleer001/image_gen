@@ -1,6 +1,6 @@
 ---
 name: direct-performance
-description: Direct a believable performance or action beat for AI video and stills — turn an emotional state or a fight move into observable behavior with timing, sound, and physical reaction, instead of a mood word that produces generic, exaggerated acting. Covers moving performance (an emotional arc over time), action choreography, and a single expressive still (one frozen beat). The output is a compact beat description that drops into a shot prompt (hand it to the shot-enhancer skill to wrap into a WAN, H3, or storyboard shot list). Use when the user wants the acting to feel real or "not exaggerated", asks to direct or block a performance, to decompose an emotion into behavior, to choreograph an action or fight beat with exact timing, or to get an expressive face in a still.
+description: Direct a believable performance or action beat for AI video and stills — turn an emotional state or a fight move into observable behavior with timing, sound, and physical reaction, instead of a mood word that produces generic, exaggerated acting. Covers moving performance (an emotional arc over time), action choreography, and a single expressive still (one frozen beat). The output is a compact beat description that drops into a shot prompt (hand it to the shot-enhancer skill to wrap into an H3 or storyboard shot list). Use when the user wants the acting to feel real or "not exaggerated", asks to direct or block a performance, to decompose an emotion into behavior, to choreograph an action or fight beat with exact timing, or to get an expressive face in a still.
 ---
 
 # direct-performance — behavior, not mood words
@@ -16,7 +16,7 @@ action. No commentary. Hand it to `shot-enhancer` to place into a driver's YAML.
 
 Pick the mode from the request.
 
-## PERFORMANCE — an emotional beat over time (WAN / H3)
+## PERFORMANCE — an emotional beat over time (H3)
 
 **1. Establish first.** State the character's personality, their circumstance, what
 they want in this moment, what they are suppressing, and where their attention
@@ -39,8 +39,8 @@ the most common tell.
 
 - **Behavior** — what they do, in order. Small actions, not a summary.
 - **Timing** — pauses, hesitations, a gaze that lands half a second late.
-- **Sound** — breath, a caught word, a restrained sob, the voice thinning. This
-  channel is why H3 carries a spoken performance; WAN cannot.
+- **Sound** — breath, a caught word, a restrained sob, the voice thinning. H3 renders
+  this channel with the picture.
 - **Body** — hands, shoulders, a tremor, a grip tightening.
 
 Keep it restrained. Micro-expressions that flicker and get controlled read as real;
@@ -90,7 +90,7 @@ over an expression LoRA, which tends to push toward exaggerated, acted faces.
 > hard line, one brow slightly lower than the other, the nostrils just flared on a
 > held nasal breath. The eyes are fixed and still. Nothing moves; everything is held.
 
-## ACTION — a physical or fight beat (WAN)
+## ACTION — a physical or fight beat (H3)
 
 Break each move into **contact → force → reaction → next move**, and give the beat a
 **time window**. If the intent is speed, name the count and fit the beats inside it:
@@ -106,12 +106,12 @@ the response, all inside that second — not a blur.
 
 ## Which driver carries a performance
 
-- **H3** (`h3_ref2v.py`) — voice and body together, ~5s. Choose it for a spoken or
-  vocal performance.
-- **WAN** (`video_shot.py`) — body and motion from a start frame, ~5s, no sound.
-  Choose it for a silent physical beat or an action move.
+- **H3** (`h3_ref2v.py`, `h3_t2v.py`) — voice and body together, ~5s. Choose it for
+  a spoken or vocal performance, a silent physical beat, or an action move.
+- **H3 first/last frame** (`h3_fl2v.py`) — body and motion from a chosen start
+  frame, ~5s, with sound.
 - **Storyboard / start frame** (`storyboard.py`) — a single expressive still (STILL
-  mode), which then becomes a WAN start frame under the stills-first rule.
+  mode), which then becomes an `h3_fl2v.py` first frame under the stills-first rule.
 
 Write the beats the same way for each; the shot-enhancer skill fits them to the
 target's format and length.

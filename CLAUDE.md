@@ -31,7 +31,7 @@ VRAM, quant paths, how to add one) in [`ENVIRONMENTS.md`](ENVIRONMENTS.md).
 
 | Env | Port | Engine | For |
 |---|---|---|---|
-| `comfyui/` | 8188 | ComfyUI v0.17.0 | Production: Flux.1, SDXL/Illustrious, Kontext, WAN/Hunyuan/Ovi |
+| `comfyui/` | 8188 | ComfyUI v0.17.0 | Production: Flux.1, SDXL/Illustrious, Kontext |
 | `comfyui-mcp-server/` | 9000 | — | MCP layer over production |
 | `automatic1111/` | 7860 | A1111 | Standalone SDXL webui |
 | `comfyui_flux2/` | 8189 | ComfyUI v0.24.0 | FLUX.2 Klein 9B (`flux2_*.py`) |
@@ -84,15 +84,13 @@ digest the current repo state, then scan the open-weights landscape for breakthr
 ## Architecture
 
 **Shared model directory** — both ComfyUI and A1111 read from `models/`:
-- `models/checkpoints/` — SDXL-based `.safetensors` (e.g. Illustrious XL, SVD)
-- `models/diffusion_models/` — Flux and video transformers (Flux.1-dev, Flux.1-Kontext-dev, HunyuanVideo, WAN 2.2)
-- `models/text_encoders/` — Flux encoders (T5-XXL fp8, CLIP-L) + HunyuanVideo/WAN encoders
+- `models/checkpoints/` — SDXL-based `.safetensors` (e.g. Illustrious XL)
+- `models/diffusion_models/` — Flux and video transformers (Flux.1-dev, Flux.1-Kontext-dev, MiniMax H3)
+- `models/text_encoders/` — Flux encoders (T5-XXL fp8, CLIP-L) + the MiniMax H3 encoder
 - `models/vae/` — VAEs per model family
 - `models/loras/` — Flux.1-dev LoRAs (anime, illustration, cartoon, graphic design, film/storyboard, film noir)
 - `models/controlnet/` — Flux and SDXL ControlNet models
 - `models/upscale_models/` — ESRGAN upscalers
-- `models/animatediff_models/` — AnimateDiff motion module
-- `models/animatediff_motion_lora/` — Camera motion LoRAs (zoom, pan, tilt)
 - `models/MODELS.md` — download catalog with sources and install notes (not authoritative for installed state)
 
 **Config wiring:**
@@ -119,9 +117,6 @@ To use the MCP from another Claude Code project, add this to that project's `.mc
 
 **Custom nodes required for some models:**
 - XLabs ControlNets (`flux-depth-controlnet-v3`, `flux-canny-controlnet-v3`, union models) require the [x-flux-comfyui](https://github.com/XLabs-AI/x-flux-comfyui) custom node installed in `comfyui/custom_nodes/`
-- HunyuanVideo requires [ComfyUI-HunyuanVideoWrapper](https://github.com/kijai/ComfyUI-HunyuanVideoWrapper)
-- WAN 2.2 requires [ComfyUI-WAN-Wrapper](https://github.com/kijai/ComfyUI-WanWrapper)
-- AnimateDiff requires [ComfyUI-AnimateDiff-Evolved](https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved)
 
 **`models.yaml`** — machine-readable model catalog used by `scripts/install_models.py`. Each entry has `url`, `dest`, `size`, `auth`, `base`, `purpose`, and `date`. Add new models here to make them installable via the script.
 
@@ -170,9 +165,8 @@ See `INDEX.md` for installed models, trigger words, and LoRA weights.
 - Character reference sheets — `scripts/flux2_character_sheet.py` (identity-locked turnaround: front → side profile → back → face close-up; the distilled edit snaps front↔profile, so intermediate 3/4 angles need the base 9B model + more steps)
 
 **Video generation**
-- Image-to-video — WAN 2.2 I2V (high/low noise variants), SVD-XT (25 frames)
-- Text-to-video — HunyuanVideo 1.5 (720p FP8), AnimateDiff (loop-based, SD1.5)
-- Camera motion control — AnimateDiff camera LoRAs: zoom in/out, pan left/right, tilt up/down
+- MiniMax H3 (video + native audio) — text-to-video, reference-to-video, first/last-frame and seamless loops (see `## Video delivery`)
+- Video editing — Bernini-R 1.3B on `comfyui_v26/` (style transfer, watermark removal, local region edits)
 
 **Post-processing**
 - Upscaling — 4x-UltraSharp (general), RealESRGAN x4plus (realistic), 4x-AnimeSharp (anime)
@@ -195,9 +189,6 @@ will run:
 | `examples/h3_ref2v_benchmark.yaml` | `refs/h3/person.jpg`, `object.jpg`, `place.jpg` |
 | `examples/h3_circus.yaml`, `examples/h3_circus_pullout.yaml` | `refs/h3/person.jpg` |
 | `examples/storyboard.example.yaml` | `refs/wanderer.png` (optional; without it panel 1 is seeded from the prompt) |
-| `examples/vace_shots.example.yaml` | `refs/zara_sheet.png` |
-| `examples/pose_walk.example.yaml` | `refs/zara.png`, `refs/grandpa.png` |
-| `examples/video_shots.example.yaml` | `plates/car_interior.png`, `plates/neon_street.png` |
 
 Drop in any image at those paths, or edit the path in the copy of the example
 you are running. Where a prompt also describes its reference in words — the
@@ -217,12 +208,12 @@ To make a short film here — a consistent character carried through scenes, giv
 voice, cut together — follow [`PRODUCTION_WORKFLOW.md`](PRODUCTION_WORKFLOW.md). It
 chains the drivers below into one path: story → character sheet
 (`flux2_character_sheet.py`) → wardrobe (`kontext_edit.py`) → location + the Burst
-method (`video_shot.py` / `h3_t2v.py` render a clip, `scripts/extract_frames.py`
+method (`h3_t2v.py` / `h3_fl2v.py` render a clip, `scripts/extract_frames.py`
 pulls the good frames into `plates/`) → voice (`h3_ref2v.py`, the only local audio
 path) → render → edit.
 
 The **`shot-enhancer` skill** turns a raw idea into a shot-list YAML for whichever
-driver fits (storyboard panels, WAN motion, or H3 with voice). It loads a
+driver fits (storyboard panels or H3 video with voice). It loads a
 model-agnostic craft layer first, obeys the project bible, and runs an anti-slop
 gate before emitting. Worked examples: `examples/enhancer_*.example.yaml`.
 
@@ -270,55 +261,27 @@ Multi-panel storyboards with character/style consistency across panels.
 
 ## Video delivery
 
-> 🚩 **HARDWARE RED FLAG — WAN video can crash the whole machine.** WAN 2.2 I2V / WAN 2.1 VACE
-> load a 14B transformer that, **unquantized** (`base_precision: bf16` + `quantization: disabled`),
-> exceeds the 24 GB card and hard-crashes the box (confirmed 2026-06-04). Before running ANY video
-> workflow: (1) **confirm with the user** — it can take the machine down; (2) **verify WAN is the
-> only heavy GPU job** — `nvidia-smi` should show near-empty VRAM, with no Flux/HunyuanVideo/A1111
-> co-loaded (WAN cannot share the GPU); (3) use a **quantized** attention/precision config (fp8
-> non-`_scaled`, or install `sageattention`), never bf16/disabled.
+MiniMax H3 is the only video model. It runs on the isolated `comfyui_h3/` instance
+(port 8191) and renders the video and a stereo soundtrack in one pass at 24 fps.
+Each driver reads a shot list (or a prompt), renders over the ComfyUI HTTP API, and
+opens an HTML `<video>` gallery. Usage and the shot-list format are in each script's
+module docstring.
 
-Multi-shot video with a browser review gallery, mirroring the storyboard flow.
+| Driver | Input | Use |
+|---|---|---|
+| `scripts/h3_t2v.py` | prompt | Text-to-video |
+| `scripts/h3_ref2v.py` | shot list + up to 9 reference images (`<Picture i>`) | Carry the same subjects into a new scene |
+| `scripts/h3_fl2v.py` | shot list + first frame, optional last frame | Pin the start and end images; same image twice gives a loop |
 
-**Driver:** `scripts/video_shot.py <shotlist.yaml>` reads a shot list, renders each shot via the WAN 2.2 I2V workflow over the ComfyUI HTTP API, builds an HTML `<video>` gallery (CSS grid), serves it on a free port from 8765, and opens it in the browser. Format and defaults are in the script's module docstring; see `examples/video_shots.example.yaml`.
+References alone drift: restate the identity in words in the prompt as well.
 
-- Each shot needs a **start frame** (`image:`) plus a motion `prompt:`. Image-to-video carries identity/scene from that frame, so render the frame to look how the clip should look (apply the character-sheet + cinematic-depth craft above).
-- Unlike the storyboard workflows, `wan22_i2v_a14b.json` has no `PARAM_*` placeholders — the driver patches nodes by `class_type` (prompts on `WanVideoTextEncode`, start frame on `LoadImage`, dims on `ImageResizeKJv2`, length on `WanVideoImageToVideoEncode`, seed on **both** `WanVideoSampler` experts, fps on `VHS_VideoCombine`).
-- A cinematic/handheld `style_suffix` is appended to every prompt (`""` disables), echoing the "camera operator life + atmosphere" convention.
-
-**Identity across shots:** WAN I2V locks identity only via the start frame. For true reference-driven / multi-image character locking (the open analog to Seedance-style `@image1..@imageN` conditioning), the migration target is **WAN 2.1 VACE 14B** — catalogued in `models.yaml` (reuses the installed WAN VAE + UMT5 encoder; needs ComfyUI-WanVideoWrapper). Not yet installed; see `radar/` for the rationale.
-
-**Recommended post chain (scaffolded, not yet validated):** WAN renders at 720p → per-frame ESRGAN upscale → **RIFE/FILM frame interpolation** for temporal smoothness (the OSS substitute for Topaz Video AI). Scaffolded in `scaffolds/video_post_upscale_interp.json` + `scripts/video_post.py` (`video_post.py clip.mp4 …` → upscaled/interpolated clip in a browser gallery). RIFE needs a custom node (ComfyUI-Frame-Interpolation) that isn't part of the base stack — install it, then validate per `TODO.md` and promote the scaffold into `workflows/`.
-
-## Pose-driven walking animation (scaffolded, not yet validated)
-
-Posing a **consistent character** in a **simple walking animation** from a driving
-walk clip: **DWPose → OpenPose ControlNet → AnimateDiff (SD1.5)**, with an
-**IPAdapter** carrying identity across frames. The driving video supplies the gait;
-the reference image + prompt supply *who* is walking. Chosen over WAN VACE (the
-heavier, red-flagged SOTA path) and per-frame Flux (which flickers) because it's the
-lightest path with the best temporal coherence for short walk cycles — runs on a
-24GB card with no WAN-style hardware hazard.
-
-**Driver:** `scripts/pose_walk.py <shotlist.yaml>` — per shot takes a driving
-`video:` + identity `reference:` + motion `prompt:`; DWPose extracts the skeleton,
-the OpenPose ControlNet drives limbs per frame, AnimateDiff keeps it coherent, and
-the IPAdapter locks the character. Mirrors the storyboard/`video_shot` flow (HTTP
-API + browser gallery); patches the workflow by `class_type` (and by `_meta` title for
-the two prompt nodes). See `examples/pose_walk.example.yaml`.
-
-**Workflow:** `scaffolds/dwpose_walk_animatediff.json` (in `scaffolds/`, not
-`workflows/`, so the MCP doesn't auto-register it until validated). Needs three
-custom nodes (ComfyUI-AnimateDiff-Evolved, comfyui_controlnet_aux, ComfyUI_IPAdapter_plus)
-and the SD1.5 + OpenPose-CN + IPAdapter weights (catalogued in `models.yaml`). Authored
-from the cloud session, so node schemas are **unverified** — install, validate, and
-promote per the `## DWPose walking animation` checklist in `TODO.md`. Tune
-`ipadapter_weight` (identity) against `controlnet_strength` (pose). For better faces,
-swap the base SD1.5 checkpoint for a stronger character model.
+**Post chain:** `scripts/video_post.py clip.mp4 …` upscales each frame with ESRGAN, then
+interpolates with RIFE (`workflows/video_post_upscale_interp.json`, production ComfyUI,
+needs ComfyUI-Frame-Interpolation). It is the OSS substitute for Topaz Video AI.
 
 ## LoRA Notes
 
-Most LoRAs in `models/loras/` target **Flux.1-dev**. Exceptions: `Sketchy-Illustrious.safetensors` targets Illustrious XL; AnimateDiff camera LoRAs in `models/animatediff_motion_lora/` target SD1.5+AnimateDiff. See `INDEX.md` for per-LoRA trigger words and recommended weights.
+Most LoRAs in `models/loras/` target **Flux.1-dev**. Exceptions: `Sketchy-Illustrious.safetensors` targets Illustrious XL; `h3_*` and `minimax_h3_*` LoRAs target MiniMax H3. See `INDEX.md` for per-LoRA trigger words and recommended weights.
 
 ## Downloading Models
 

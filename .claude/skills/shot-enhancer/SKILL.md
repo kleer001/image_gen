@@ -1,6 +1,6 @@
 ---
 name: shot-enhancer
-description: Turn a raw video idea, scene description, or shot note into a finished shot-list YAML for this repo's local drivers — storyboard.py (Flux + Kontext panels), video_shot.py (WAN 2.2 image-to-video), or h3_ref2v.py / h3_t2v.py (MiniMax H3 video + native audio). The local analogue of Runway's Seedance prompt enhancer, retargeted to the models this stack actually runs, with a model-agnostic craft layer and an anti-slop gate. Output is a valid shot list only. Use when the user wants to make a short film, movie, or multi-shot video and needs the shots written; asks to enhance, expand, or "make a real prompt / shot list" from an idea; asks for a storyboard, a WAN clip, an H3 clip with voice, or coverage for a scene; or names a driver (storyboard, video_shot, wan, h3).
+description: Turn a raw video idea, scene description, or shot note into a finished shot-list YAML for this repo's local drivers — storyboard.py (Flux + Kontext panels), or h3_ref2v.py / h3_fl2v.py / h3_t2v.py (MiniMax H3 video + native audio). The local analogue of Runway's Seedance prompt enhancer, retargeted to the models this stack actually runs, with a model-agnostic craft layer and an anti-slop gate. Output is a valid shot list only. Use when the user wants to make a short film, movie, or multi-shot video and needs the shots written; asks to enhance, expand, or "make a real prompt / shot list" from an idea; asks for a storyboard, an H3 clip, or coverage for a scene; or names a driver (storyboard, h3).
 ---
 
 # shot-enhancer — local shot-list writer
@@ -12,8 +12,8 @@ Output: a shot-list YAML for one driver, and nothing else.
 This skill writes shot lists. It does not render and it does not talk about its work.
 
 The local models are not Seedance 2.5. Do not carry Seedance's contract across —
-WAN takes one start frame and one continuous motion, not a 30-second timestamped
-timeline; only H3 makes audio.
+H3 makes a short clip (about 3–5 s) with one continuous beat, not a 30-second
+timestamped timeline.
 
 ## How to write a shot list
 
@@ -46,8 +46,9 @@ When the user names a driver, use it. Otherwise:
 | The idea is… | Driver | Format |
 |---|---|---|
 | Still panels / coverage / a storyboard / a character sheet in scene | `storyboard.py` | STORYBOARD |
-| Motion from a start frame, no dialogue needed | `video_shot.py` | WAN-I2V |
-| A talking shot, a voice line, or sound matters | `h3_ref2v.py` / `h3_t2v.py` | H3 |
+| Motion that must hold a character from reference images | `h3_ref2v.py` | H3 |
+| Motion that must start (and end) on a chosen frame, or a seamless loop | `h3_fl2v.py` | H3-FL2V |
+| Motion from text only, no reference | `h3_t2v.py` | H3 |
 
 The Runway "Burst method" maps to STORYBOARD (generate coverage) plus a video driver
 (animate a chosen frame). The operator picks which frames feed the video step with
@@ -80,34 +81,6 @@ shots:
   wants `storyboarding`; `StoryboardSketch-Flux` wants `Storyboard sketch`. Add the
   trigger into each prompt only for a LoRA that needs one.
 
-## WAN-I2V (video_shot.py — WAN 2.2 image-to-video)
-
-> WAN 14B is the hardware red flag in CLAUDE.md — the driver's preflight gate handles
-> safety. Write the shot list; do not run it.
-
-WAN carries identity and scene from the **start frame only**. Each shot needs an
-`image:` (a rendered frame — a storyboard panel or a character-sheet crop) and a
-`prompt:` describing **one continuous motion**, about 5 seconds. No dialogue, no
-audio, no timeline.
-
-```yaml
-num_frames: 81          # ~5s at 16fps
-fps: 16
-width: 832              # divisible by 32
-height: 480
-seed: 42
-shots:
-  - image: ./plates/<frame>.png
-    prompt: "<one motion: a gesture, a look, a slow camera move>"
-  - image: ./plates/<frame>.png
-    prompt: "<one motion>"
-    num_frames: 121     # a longer beat
-```
-
-- One action and one camera move per shot. A second beat drifts.
-- For a longer story, write several shots, each off its own start frame, in order.
-- Do not set `negative_prompt` unless the user asks — the default is tuned.
-
 ## H3 (h3_ref2v.py with refs, or h3_t2v.py for text only)
 
 MiniMax H3 makes the clip and its soundtrack in one pass — the only local path to
@@ -135,6 +108,29 @@ shots:
 - For a voice-capture shot, state "no music, only the voice and ambience."
 - For text-to-clip with sound and no reference, target `h3_t2v.py`: a single prompt
   string carries subject, action, and any spoken line.
+- Write one continuous beat per shot: one action and one camera move. A second beat
+  drifts. For a longer story, write several shots in order.
+
+## H3-FL2V (h3_fl2v.py — first/last-frame to video)
+
+The clip starts on `first_frame` and ends on `last_frame` (optional). Use it to
+animate a chosen storyboard panel or extracted frame. Give the same image twice for
+a seamless loop. FL2V has no reference input: describe the subject in words and
+call it "the first frame", never `<Picture 1>`.
+
+```yaml
+title: <name>
+seconds: 4.45
+width: 768
+height: 768
+seed: 1
+steps: 4
+first_frame: plates/<frame>.png
+last_frame: plates/<frame>.png   # optional; same image as first_frame for a loop
+shots:
+  - label: <beat>
+    prompt: "The <subject in words> from the first frame <one motion>, <sound>"
+```
 
 ## Intake and self-check
 
@@ -153,8 +149,7 @@ Before sending:
 
 ## Worked examples
 
-One rooftop scene written for all three targets:
+One rooftop scene written for both targets:
 
 - `examples/enhancer_storyboard.example.yaml` — coverage panels
-- `examples/enhancer_wan_i2v.example.yaml` — one-motion clips off chosen frames
 - `examples/enhancer_h3_voice.example.yaml` — a spoken line with sound

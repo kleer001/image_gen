@@ -2,7 +2,7 @@
 # Isolated ComfyUI for MiniMax H3 — the 33B omni-modal video+audio model, which
 # needs a core newer than the production comfyui/ (v0.17.0) and the v0.26 instance
 # can load. Separate and pinned so a core bump can't break the production
-# WAN/Hunyuan/Ovi nodes or the MCP contract. Reuses the shared models/ dir via
+# custom nodes or the MCP contract. Reuses the shared models/ dir via
 # extra_model_paths.yaml. Weights are pulled separately (see models.yaml).
 # See ENVIRONMENTS.md.
 set -e

@@ -57,7 +57,7 @@ as `scripts/storyboard.py`. Until then, the fastest path to a first sheet is the
 | Output | `outputs/` + `comfyui/output/` (gitignored) | `comfyui/output/VN_CharacterCreatorSuit/<NAME>/{Sheets,Sprites,Lora}` | ✅ none — already gitignored |
 
 VNCCS is SDXL/Illustrious-based, so it does **not** contend with the Flux /
-HunyuanVideo / WAN VRAM budget — it's in the same family as the existing
+H3 VRAM budget — it's in the same family as the existing
 `sdxl_basic` / `controlnet_pose` workflows.
 
 ---

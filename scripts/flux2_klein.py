@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FLUX.2 Klein 9B text-to-image engine (isolated ComfyUI on :8189).
 
-A first-class Klein image driver, analogous to storyboard.py/video_shot.py: it
+A first-class Klein image driver, analogous to storyboard.py: it
 hits the isolated comfyui_flux2/ instance (the production v0.17 ComfyUI can't run
 FLUX.2), renders one prompt, and opens a browser gallery. Distilled 9B defaults
 (4 steps, cfg 1, euler); bump --steps for the base model.

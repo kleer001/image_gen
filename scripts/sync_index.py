@@ -56,8 +56,6 @@ MODEL_DIRS = {
     "loras":                   "LoRAs",
     "controlnet":              "ControlNet",
     "upscale_models":          "Upscalers",
-    "animatediff_models":      "AnimateDiff",
-    "animatediff_motion_lora": "AnimateDiff",
     "style_models":            "Style Models",
     "clip_vision":             "Clip Vision",
     "clip":                    "CLIP",

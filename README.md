@@ -4,16 +4,15 @@
 
 Local image and video generation on one 24GB GPU, driven by a Claude Code agent.
 
-Runs Flux.1, SDXL/Illustrious, Kontext, FLUX.2 Klein, Ideogram 4, and 14B-parameter video
-(WAN 2.2, HunyuanVideo, MiniMax H3) across five pinned ComfyUI environments that share a single
+Runs Flux.1, SDXL/Illustrious, Kontext, FLUX.2 Klein, Ideogram 4, and MiniMax H3 video with
+native audio across five pinned ComfyUI environments that share a single
 model directory. You describe what you want; the agent picks the model, the LoRA, and the
 workflow, and runs it. Everything also works from plain HTTP if you'd rather not use an agent.
 
 **GPU:** RTX 3090 (24GB) &nbsp;|&nbsp; **ComfyUI:** `localhost:8188` &nbsp;|&nbsp; **MCP:** `localhost:9000`
 
-> **⚠️ The full model library is over 400GB on disk.** Run `python3 scripts/install_models.py --check`
-> for a per-section breakdown before committing. `--skip wan` drops the WAN 2.2 video models and
-> saves ~120GB.
+> **⚠️ The full model library is over 350GB on disk.** Run `python3 scripts/install_models.py --check`
+> for a per-section breakdown before committing. `--skip <section>` drops one section.
 
 ---
 
@@ -42,8 +41,8 @@ python3 scripts/storyboard.py examples/storyboard.example.yaml
 ```
 
 Renders each panel through the ComfyUI HTTP API, locks identity across panels with Flux Kontext,
-builds an HTML contact sheet, and opens it in your browser. The same pattern covers video
-(`video_shot.py`), reference-to-video (`h3_ref2v.py`), first/last-frame clips and seamless
+builds an HTML contact sheet, and opens it in your browser. The same pattern covers text-to-video
+(`h3_t2v.py`), reference-to-video (`h3_ref2v.py`), first/last-frame clips and seamless
 loops (`h3_fl2v.py`), and character sheets (`flux2_character_sheet.py`).
 
 To make a whole short film — one character carried through scenes, given a voice, cut together —
@@ -106,9 +105,9 @@ executes. You supply the vision.
 > — Lucille Ball
 
 The hard-won part isn't the wiring, it's what the wiring taught: which quantizations survive on
-`sm_86`, why MiniMax H3 needs cu130 while everything else runs cu121, how much VRAM WAN 2.2 needs
-before it takes the whole machine down, and why a character sheet shot on white gives you plastic
-skin in every scene you composite it into. That's all written down here.
+`sm_86`, why MiniMax H3 needs cu130 while everything else runs cu121, how to fit a 10B-class
+video model on a 24GB card, and why a character sheet shot on white gives you plastic skin in
+every scene you composite it into. That's all written down here.
 
 > *"If you obey all the rules, you miss all the fun."*
 > — Katharine Hepburn

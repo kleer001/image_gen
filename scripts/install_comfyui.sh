@@ -43,10 +43,7 @@ install_node() {
 }
 
 install_node https://github.com/XLabs-AI/x-flux-comfyui
-install_node https://github.com/kijai/ComfyUI-HunyuanVideoWrapper
-install_node https://github.com/kijai/ComfyUI-WanVideoWrapper
 install_node https://github.com/kijai/ComfyUI-KJNodes
-install_node https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved
 install_node https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite
 install_node https://github.com/Fannovel16/comfyui_controlnet_aux
 install_node https://github.com/Fannovel16/ComfyUI-Frame-Interpolation

@@ -9,7 +9,7 @@ Usage:
     python3 scripts/install_models.py              # full install
     python3 scripts/install_models.py --check      # show missing + disk needed, exit
     python3 scripts/install_models.py --only loras # only download a section
-    python3 scripts/install_models.py --skip wan   # skip a section (e.g. 120GB WAN)
+    python3 scripts/install_models.py --skip minimax_h3  # skip a section
     python3 scripts/install_models.py --update-cv  # refresh CivitAI versionIds in models.yaml
 
 Requires:
@@ -309,7 +309,7 @@ def main():
     parser.add_argument("--check", "--dry-run", action="store_true",
                         help="Show what's missing and disk needed, then exit")
     parser.add_argument("--only", metavar="SECTION",
-                        help="Only download this section (e.g. loras, wan, flux)")
+                        help="Only download this section (e.g. loras, minimax_h3, flux)")
     parser.add_argument("--skip", metavar="SECTION",
                         help="Skip this section")
     parser.add_argument("--update-cv", action="store_true",
