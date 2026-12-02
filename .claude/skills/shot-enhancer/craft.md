@@ -13,6 +13,21 @@ grammar. A prompt then describes only the **deltas and the missing information**
 never the whole world again. No bible yet: write the shot, and note in one line
 what a bible would pin so the operator can start one.
 
+## Name the default shot
+
+Every beat has a frame that any prompt gets: a centered subject at eye level in a
+medium shot, golden-hour backlight, a slow push-in, a wet neon street at night, a
+hero who walks toward the camera. Before you write each shot, run the `off-default`
+skill on it ([kleer001/claude-slash-off-default](https://github.com/kleer001/claude-slash-off-default)):
+name that frame, then move off it with a reason from the story or the bible — the
+place, the hour, what the character knows, where the audience must look. Keep the
+default only for a stated reason. Locks in the bible win over this step.
+
+Do this in your reasoning; the output stays the shot list alone. Before you emit,
+read the skill's move log (`moves.py show`; the log is `.moves.jsonl` at the git root
+of the current project). When the operator accepts the list, record its main move:
+`moves.py add "shots (<film or scene>): <the move>"`.
+
 ## Concrete, not vague
 
 Replace every style word with a visible instruction the result can be checked

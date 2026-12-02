@@ -144,8 +144,10 @@ Before sending:
 2. One driver chosen; the YAML matches that format exactly and parses.
 3. No style suffix written into any prompt.
 4. Performance/action beats came from `direct-performance`, not a mood word.
-5. `slop-gate.md` read against the list; every hit fixed.
-6. Output is the shot list alone — no commentary, no fences.
+5. Each shot's default frame named and moved off, or kept for a stated reason
+   (`craft.md` § Name the default shot); the move log read.
+6. `slop-gate.md` read against the list; every hit fixed.
+7. Output is the shot list alone — no commentary, no fences.
 
 ## Worked examples
 

@@ -18,5 +18,7 @@ tells that read as AI-generated.
 | S9 | Voice fights the music (H3) | Music left unspecified | For a voice-capture shot, state "no music, only the voice and ambience" |
 | S10 | World looks different each scene | No bible, or the bible ignored | Lock the bible; describe only deltas (craft: Obey the bible) |
 | S11 | Double-applied cinematic haze | Style suffix written into the prompt | Remove it — the driver appends its own suffix at render time |
+| S12 | The shot could belong to any film | The default frame for the beat: centered eye-level medium shot, golden hour, slow push-in | Name the default and replace it with a choice from the story or the bible (craft: Name the default shot) |
+| S13 | The list repeats the main move of an earlier list | An escape that worked once, used again by reflex | Read the move log; pick a different kind of move, or state why this film needs it (craft: Name the default shot) |
 
 When every row is clear, the shot list may be emitted.
